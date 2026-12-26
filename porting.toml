@@ -4,7 +4,7 @@ schema_version = 1
 name = "liuqin"
 soc = "SM8475"
 os_profile = "ipados-27.0.1-24A446"
-summary = "Xiaomi Pad 6 Pro (liuqin, Qualcomm SM8475, 12GB/512GB) running standalone iPadOS 27.0.1 (24A446, arm64e) under UniXNU Format 2 with Adreno 730 Metal, 440 GiB persistent APFS, QCA6490 Wi-Fi, 4xCS35L41 quad speakers, and NT36532 full-screen touch."
+summary = "Xiaomi Pad 6 Pro (liuqin, Qualcomm SM8475, current target 12GB/256GB) configured for iPadOS 27.0.1 (24A446, arm64e) under UniXNU Format 2 with Adreno 730 Metal, 200 GiB persistent APFS, QCA6490 Wi-Fi, 4xCS35L41 quad speakers, and NT36532 full-screen touch."
 
 [[area]]
 id = "configuration"
@@ -12,7 +12,8 @@ status = "device-verified"
 components = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "AppleKeyStoreState"]
 paths = ["board.toml", "feeds.toml", "configs/**", ".github/**", ".gitignore", "LICENSE", "local.toml.example", "README.md", "AGENTS.md", "package/.gitkeep", "soc/**", "patches/unixnu/**", "reports/**"]
 inputs = [
-  "Xiaomi Pad 6 Pro (liuqin), Qualcomm SM8475 (Cape), 12GB LPDDR5 + 512GB UFS 3.1",
+  "Current target: Xiaomi Pad 6 Pro model 23046RP50C (liuqin), Qualcomm SM8475 (Cape), 12GB RAM + 256GB UFS SKU",
+  "Read-only ADB (2026-12-26): ro.product.model=23046RP50C, ro.product.device=liuqin, HyperOS OS3.0.7.0.VMYCNXM, MemTotal=11,791,388 kB, /data filesystem reports 235,892,716 KiB total",
   "fastboot getvar all (2026-11-24): product=liuqin, socid=531 (0x213), unlocked=yes, current-slot=a",
   "Official UniXNU Format 2 schema and UniXNU-sheng reference configuration targeting ipados-27.0.1-24A446",
 ]
@@ -33,7 +34,7 @@ completion = [
   "Configuration resolves cleanly, porting-record.py passes, and standalone boot_a boots directly into iPadOS 27.0.1.",
 ]
 limits = [
-  "board.toml [userdata] targets the 512GB SKU (last_lba=124212218); 128GB/256GB SKUs require adjusting last_lba and data_gib.",
+  "Current board.toml targets the 256GB UFS SKU (first_lba=2758144, last_lba=61731834, data_gib=200); exact userdata block size was not readable to the adb shell user on this device.",
 ]
 next_action = [
   "Pin UniXNU-sm8475-common to a public remote repository commit in feeds.toml if split out from soc/sm8475.",
@@ -116,13 +117,13 @@ evidence = [
 id = "memory"
 status = "device-verified"
 components = []
-paths = ["dts/**"]
+paths = ["dts/**", "firmware/Platforms/Xiaomi/liuqinPkg/Library/MemoryMapLib/MemoryMapLib.c"]
 inputs = [
-  "12GB LPDDR5 Xiaomi Pad 6 Pro; stock HyperOS uefiplat.cfg reservations and HYP Reserved 0x830000000+0x10000000",
+  "Current target identified over read-only ADB as 12GB RAM (MemTotal=11,791,388 kB); stock HyperOS uefiplat.cfg reservations and HYP Reserved 0x830000000+0x10000000",
 ]
 configuration = [
   "UEFI declares full 10 GiB high DRAM (0x800000000..0xA80000000) split into DRAM High Low (768 MiB), HYP Reserved (256 MiB), DRAM High Outside (2,686 MiB), Window Split Guard (2 MiB), and DRAM High Main (6 GiB managed + 384 MiB UEFI headroom).",
-  "board.toml sets owned_memory_size=0x180000000, owned_memory_excluded_ranges=64, owned_memory_outside_ranges=64, owned_memory_outside_reserved=['0x80000000:0x80000000'].",
+  "board.toml sets owned_memory_size=0x180000000 for the 12GB high DRAM bank ending at 0xA80000000, owned_memory_excluded_ranges=64, owned_memory_outside_ranges=64, owned_memory_outside_reserved=['0x80000000:0x80000000'].",
   "dts/liuqin.dts declares nominal memory@80000000, splash_region 0xb8000000, ramoops 0xa7000000, and adsp_region 0x9fd00000.",
 ]
 procedure = [
@@ -154,21 +155,20 @@ inputs = [
   "fastboot getvar all (2026-11-24): logical-block-size=4096, partition-size:userdata=0x73D3DFB000 (463.31 GiB)",
 ]
 configuration = [
-  "board.toml [userdata] records first_lba=2758144 (0x2A1600), last_lba=124212218 (0x76753FA), lba_bytes=4096.",
-  "board.toml [payload.runtime] sets data_gib=440 with kernel_args native-source-storage=1 native-ufs-root=1 data-persist=2.",
+  "board.toml [userdata] records the 256GB SKU bounds first_lba=2758144 (0x2A1600), last_lba=61731834 (0x3ADF3FA), lba_bytes=4096; endpoint is based on the existing 256GB device measurement and was not re-readable through this device's unprivileged ADB shell.",
+  "board.toml [payload.runtime] sets data_gib=200 with kernel_args native-source-storage=1 native-ufs-root=1 data-persist=2.",
 ]
 procedure = [
-  "Initialize the 440 GiB persistent APFS Data volume once with data-reset=1, then boot normally with data-persist=2 and verify persistence across reboots.",
+  "For this 256GB target, initialize the 200 GiB persistent APFS Data volume once with data-reset=1, then boot normally with data-persist=2 and verify persistence across reboots.",
 ]
 findings = [
-  "ShengUfs enumerates LUN 0 cleanly on SM8475 and mounts verified OS, SystemOS, App Cryptex, and 440 GiB persistent APFS Data volumes.",
-  "User-confirmed 440 GiB available space in Settings -> General -> iPad Storage, persisting installed apps and Wi-Fi credentials across reboots.",
+  "The prior 512GB hardware report verified ShengUfs and 440 GiB persistent APFS; the current 256GB configuration reserves 200 GiB to fit its measured ~225 GiB userdata partition.",
 ]
 completion = [
-  "ShengUfs mounts verified root and 440 GiB persistent APFS Data volume with 0 write errors.",
+  "ShengUfs mounts verified root and persistent APFS Data volume; 200 GiB is configured for the current 256GB target.",
 ]
 limits = [
-  "Userdata partition bounds in board.toml are specific to the 512 GB SKU.",
+  "Current userdata bounds are specific to the 256GB SKU; ADB shell access did not permit rereading the raw partition size on this device.",
 ]
 next_action = [
   "Document 128 GB and 256 GB userdata LBA tables for other Pad 6 Pro SKUs.",

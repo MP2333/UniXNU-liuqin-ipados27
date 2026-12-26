@@ -6,7 +6,7 @@
 
 ## English
 
-**UniXNU Format 2** device repository for **Xiaomi Pad 6 Pro** (`liuqin`, Qualcomm SM8475 / Snapdragon 8+ Gen 1, **8GB + 256GB** default SKU, adaptable to 128GB / 512GB) running **standalone iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**.
+**UniXNU Format 2** device repository for **Xiaomi Pad 6 Pro** (`liuqin`, Qualcomm SM8475 / Snapdragon 8+ Gen 1, configured for **12GB + 256GB**; other storage SKUs need matching userdata bounds) running **standalone iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**.
 
 For full hardware inputs and technical records, see [porting.toml](porting.toml) and [reports/build73-daily-driver.md](reports/build73-daily-driver.md).
 
@@ -36,7 +36,7 @@ Using the wrong vendor firmware causes left/right half-screen touch inversion; s
 
 ### Building & Safe Testing
 
-1. Adjust `[userdata]` (`last_lba`) and `data_gib` in `board.toml` if your tablet is 128 GB or 512 GB (default here is **8 GB + 256 GB**). Keep `kernel_args` under the 1024-byte UEFI limit and keep `ir3-debug=noaliastex`.
+1. Adjust `[userdata]` (`last_lba`) and `data_gib` in `board.toml` if your tablet has a different storage SKU (default here is **12 GB + 256 GB**). Keep `kernel_args` under the 1024-byte UEFI limit and keep `ir3-debug=noaliastex`.
 2. **Test non-destructively in RAM first** (never overwrites any partition):
    ```bash
    fastboot --set-active=a
@@ -54,7 +54,7 @@ Using the wrong vendor firmware causes left/right half-screen touch inversion; s
 
 ## 简体中文
 
-**小米平板 6 Pro**（`liuqin`，骁龙 8+ Gen 1 / SM8475，本仓库默认适配 **8GB + 256GB**，可按需修改 `board.toml` 适配 128GB / 512GB）的 **UniXNU Format 2** 设备仓库，运行独立 **iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**。
+**小米平板 6 Pro**（`liuqin`，骁龙 8+ Gen 1 / SM8475，本仓库当前配置为 **12GB + 256GB**；其他存储 SKU 需对应调整 userdata 分区边界）的 **UniXNU Format 2** 设备仓库，运行独立 **iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**。
 
 ### 硬件与功能状态（真机实测）
 
