@@ -42,7 +42,7 @@ workflows:
           cd "$WORK_ROOT"
           rm -rf UniXNU uefi-sheng
           git clone --recursive https://github.com/UniXNU/UniXNU.git UniXNU
-          git -C UniXNU checkout 8542980d02b4d2cc5c32ee3542de1760b2562aac
+          git -C UniXNU checkout 1fdfbc52d9d3aa72e29ac7ff686a02887d22c1eb
           git -C UniXNU submodule update --init --recursive
           cd UniXNU
           shopt -s nullglob

@@ -309,7 +309,7 @@ if [ ! -f "$UNIXNU/unixnu" ] || [ "$BOOTSTRAP" = "1" ]; then
         rm -rf "$UNIXNU"
         git clone --recursive https://github.com/UniXNU/UniXNU.git "$UNIXNU"
     fi
-    git -C "$UNIXNU" checkout 8542980d02b4d2cc5c32ee3542de1760b2562aac
+    git -C "$UNIXNU" checkout 1fdfbc52d9d3aa72e29ac7ff686a02887d22c1eb
     git -C "$UNIXNU" submodule update --init --recursive
     apply_device_patches
     rm -rf "$WORK/UniXNU-sm8475-common"
